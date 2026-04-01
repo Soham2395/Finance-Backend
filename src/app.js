@@ -6,8 +6,13 @@ const morgan = require('morgan');
 const mongoSanitize = require('express-mongo-sanitize');
 const rateLimit = require('express-rate-limit');
 const swaggerUi = require('swagger-ui-express');
+const fs = require('fs');
+const path = require('path');
 
 const logger = require('./config/logger');
+
+// Load swagger docs
+const swaggerDocument = JSON.parse(fs.readFileSync(path.join(__dirname, 'docs', 'swagger.json'), 'utf8'));
 
 // Express App Initialization
 const app = express();
@@ -44,6 +49,9 @@ app.use('/api/v1/auth', require('./routes/auth.routes'));
 app.use('/api/v1/users', require('./routes/user.routes'));
 app.use('/api/v1/records', require('./routes/record.routes'));
 app.use('/api/v1/dashboard', require('./routes/dashboard.routes'));
+
+// Swagger documentation route
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 // 404 Route Not Found handling
 app.all(/(.*)/, (req, res, next) => {
